@@ -10,10 +10,10 @@ const title = "YPAA Conference Guide | NECYPAA XXXVI";
 const description = "Find upcoming Young People in Alcoholics Anonymous conferences, with dates, locations, and links to the host committees.";
 const url = `https://www.necypaact.com${conferenceGuidePath}`;
 const shareImage = {
-  url: "https://www.necypaact.com/images/ypaa-conference-guide-hartford.jpg",
+  url: "https://www.necypaact.com/images/ypaa-conference-guide-hartford.jpg?v=2",
   width: 1200,
   height: 630,
-  alt: "YPAA Conference Guide · NECYPAA XXXVI. The convention’s floating Hartford hotel and illustrated mascots above a winding orange road.",
+  alt: "YPAA Conference Guide · NECYPAA XXXVI. The convention’s floating Hartford hotel and illustrated mascots above a wide orange road with a soft violet vortex behind them.",
 };
 
 export const metadata: Metadata = {
