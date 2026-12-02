@@ -91,6 +91,32 @@ test("links only the verified principal to an existing underfunded seat and reta
   await assert.rejects(applyScholarshipRepair(payload, manifest, options), /preview changed/);
 });
 
+test("returns verified general principal to the pool while preserving assigned seats", async () => {
+  const manifest = fixture({ ...stripe, kind: "general", returnToPool: true });
+  const { payload, contributions, updates } = mockPayload({
+    "checkout-orders": [stripeOrder],
+    "registration-entitlements": [structuredClone(stripeSeat)],
+  });
+  const preview = await planScholarshipRepair(payload, manifest);
+  assert.equal(preview.rows[0].action, "new");
+  assert.equal(preview.rows[0].allocatedCents, 0);
+  assert.match(preview.rows[0].message, /void 1 unassigned/);
+  const result = await applyScholarshipRepair(payload, manifest, {
+    req, expectedFingerprint: preview.fingerprint, batchID: "pool-batch", sources: [stripe.sourceKey],
+  });
+  assert.deepEqual(result.voidedSeats, [{ id: stripeSeat.id, sourceKey: stripeSeat.sourceKey }]);
+  assert.equal(updates[0].data.status, "voided");
+  assert.deepEqual(contributions[0].fundedEntitlements, []);
+  assert.equal(contributions[0].contributionType, "general_donation");
+  assert.equal(contributions[0].availableCents, stripe.amountCents);
+  assert.equal((await planScholarshipRepair(payload, manifest)).rows[0].action, "matched");
+
+  for (const seat of [{ ...stripeSeat, status: "assigned" }, { ...stripeSeat, registration: "synthetic-registration" }]) {
+    const existing = mockPayload({ "checkout-orders": [stripeOrder], "registration-entitlements": [seat] });
+    assert.equal((await planScholarshipRepair(existing.payload, manifest)).rows[0].action, "review");
+  }
+});
+
 test("preserves an exact existing ledger and holds conflicting checkouts, funding and manual prices", async () => {
   const ledger = {
     id: "existing-contribution", sourceKey: `${stripeOrder.sourceKey}:scholarship-contribution:1`,

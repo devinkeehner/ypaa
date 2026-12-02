@@ -2,7 +2,7 @@ import { findRegistrationSource } from "./registration-sources";
 import { normalizeSourceSlug, parseAffiliationMetadata, type Affiliation } from "./registration-affiliation";
 import type Stripe from "stripe";
 import type { Payload } from "payload";
-import type { Attendee, BreakfastTicket, CheckoutOrder } from "@/payload-types";
+import type { Attendee, BreakfastTicket, CheckoutOrder, RegistrationEntitlement } from "@/payload-types";
 
 import {
   BREAKFASTS,
@@ -35,6 +35,8 @@ export type RecordContext = {
   /** Original server-reported purchase shape for display only, before normalization discards details. */
   purchaseDisplayOrder?: unknown;
   scholarshipQuantity?: number;
+  /** Explicit null means the payment did not verify the scholarship principal. */
+  scholarshipPrincipalCents?: number | null;
   cashTransactionId?: string;
   rawMetadata?: Record<string, string>;
   breakfastUnitPriceCents?: number;
@@ -149,10 +151,65 @@ async function recordCheckoutOrder(payload: Payload, order: RegistrationOrder, c
       purchaserName: preserved.purchaserName, purchaserEmail: preserved.purchaserEmail, purchaserContact: preserved.purchaserContact,
       paymentStatus: ["refunded", "disputed", "voided"].includes(preserved.paymentStatus) ? preserved.paymentStatus : context.paymentStatus,
     } });
-    return { write: "updated" as const, orderId: String(checkoutOrder.id), sourceKey: checkoutOrder.sourceKey, purchaserContactId: relationshipID(checkoutOrder.purchaserContact) || String(purchaserContact.id) };
+    return { write: "updated" as const, orderId: String(checkoutOrder.id), sourceKey: checkoutOrder.sourceKey, purchaserContactId: relationshipID(checkoutOrder.purchaserContact) || String(purchaserContact.id), purchasedAt: preserved.purchasedAt, paymentStatus: checkoutOrder.paymentStatus };
   }
   const checkoutOrder = await payload.create({ collection: "checkout-orders", overrideAccess: true, data, context: { checkoutPurchaseDisplayOrder: context.purchaseDisplayOrder } });
-  return { write: "created" as const, orderId: String(checkoutOrder.id), sourceKey: checkoutOrder.sourceKey, purchaserContactId: relationshipID(checkoutOrder.purchaserContact) || String(purchaserContact.id) };
+  return { write: "created" as const, orderId: String(checkoutOrder.id), sourceKey: checkoutOrder.sourceKey, purchaserContactId: relationshipID(checkoutOrder.purchaserContact) || String(purchaserContact.id), purchasedAt: checkoutOrder.purchasedAt, paymentStatus: checkoutOrder.paymentStatus };
+}
+
+async function recordScholarshipContribution(
+  payload: Payload,
+  checkout: Awaited<ReturnType<typeof recordCheckoutOrder>>,
+  amountCents: number,
+  seatPriceCents: number,
+  specificSeat?: RegistrationEntitlement,
+) {
+  if (!["paid", "recorded"].includes(checkout.paymentStatus) || !Number.isSafeInteger(amountCents) || amountCents <= 0) return;
+
+  const options = { overrideAccess: true, depth: 0, limit: 1 } as const;
+  const sourceKey = `${checkout.sourceKey}:contribution:1`;
+  const findContribution = async () => (await payload.find({
+    ...options, collection: "scholarship-contributions",
+    where: { checkoutOrder: { equals: checkout.orderId } },
+  })).docs[0];
+  let contribution = await findContribution();
+  if (!contribution && !specificSeat) {
+    const legacySeats = await payload.find({
+      ...options, collection: "registration-entitlements",
+      where: { and: [
+        { checkoutOrder: { equals: checkout.orderId } },
+        { entitlementType: { equals: "general_scholarship" } },
+      ] },
+    });
+    // A historical repair must reconcile any existing seats and their funding together.
+    if (legacySeats.docs.length) return;
+  }
+  if (!contribution) {
+    if (specificSeat && (specificSeat.status !== "assigned" || specificSeat.fundingContributions?.length)) return;
+    const allocatedCents = specificSeat ? Math.min(amountCents, seatPriceCents) : 0;
+    try {
+      contribution = await payload.create({
+        collection: "scholarship-contributions", overrideAccess: true, depth: 0,
+        data: {
+          sourceKey, checkoutOrder: checkout.orderId, contributorContact: checkout.purchaserContactId,
+          contributionType: specificSeat ? "specific_person_scholarship" : "general_donation",
+          status: "active", purchasedAt: checkout.purchasedAt, amountCents, seatPriceCents,
+          allocatedCents, availableCents: amountCents - allocatedCents,
+          specificRecipientContact: relationshipID(specificSeat?.attendeeContact),
+          fundedEntitlements: specificSeat ? [specificSeat.id] : [],
+        },
+      });
+    } catch (error) {
+      // Webhook and authenticated reporting can deliver the same checkout concurrently.
+      contribution = await findContribution();
+      if (contribution?.sourceKey !== sourceKey) throw error;
+    }
+  }
+  if (specificSeat?.status === "assigned" && !specificSeat.fundingContributions?.length &&
+    contribution.status === "active" && contribution.fundedEntitlements?.some((seat) => relationshipID(seat) === specificSeat.id)) {
+    await payload.update({ collection: "registration-entitlements", id: specificSeat.id, overrideAccess: true,
+      data: { fundingContributions: [contribution.id] } });
+  }
 }
 
 async function upsertEntitlement(payload: Payload, data: {
@@ -186,6 +243,7 @@ export async function recordRegistrationOrder(payload: Payload, order: Registrat
   context = { ...context, sourceKey: checkout.sourceKey };
   let attendeeId: string | undefined;
   let attendeeContactId: string | undefined;
+  let specificScholarshipSeat: RegistrationEntitlement | undefined;
   if (order.selfRegistration) {
     const existing = await existingAttendee(payload, `${context.sourceKey}:entitlement:registration:1`, `${context.sourceKey}:registration:1`);
     const attendeeContact = existing?.contact ? await payload.findByID({ collection: "contacts", id: relationshipID(existing.contact)!, overrideAccess: true }) : await findOrCreateContact(payload, { name: order.attendee.name, email: order.attendee.email, state: order.attendee.state, homegroupCommittee: order.attendee.homegroupCommittee, homegroup: order.attendee.homegroup, committee: order.attendee.committee, fellowships: order.attendee.fellowships, fellowshipOther: order.attendee.fellowshipOther, tags: ["attendee", ...(order.attendee.willingToServe ? ["volunteer" as const] : [])] });
@@ -303,21 +361,16 @@ export async function recordRegistrationOrder(payload: Payload, order: Registrat
       sourceMetadata: context.rawMetadata,
     });
     result.entitlements[entitlementResult.write] += 1;
+    specificScholarshipSeat = entitlementResult.entitlement;
     if (!existing?.entitlement) await payload.update({ collection: "attendees", id: attendee.id, overrideAccess: true, data: { checkoutOrder: checkout.orderId, entitlement: entitlementResult.entitlement.id } });
   }
 
-  if (order.scholarship.enabled && order.scholarship.kind === "general") {
-    const scholarshipQuantity = Math.max(1, Math.min(20, Math.floor(context.scholarshipQuantity || 1)));
-    for (let index = 0; index < scholarshipQuantity; index += 1) {
-      const entitlementResult = await upsertEntitlement(payload, {
-        sourceKey: `${context.sourceKey}:entitlement:general-scholarship:${index + 1}`,
-        checkoutOrder: checkout.orderId,
-        purchaserContact: checkout.purchaserContactId,
-        entitlementType: "general_scholarship",
-        status: "unassigned",
-        sourceMetadata: context.rawMetadata,
-      });
-      result.entitlements[entitlementResult.write] += 1;
+  if (order.scholarship.enabled && context.dataOrigin !== "stripe_backfill") {
+    const principal = context.scholarshipPrincipalCents === undefined ? order.scholarship.amountCents : context.scholarshipPrincipalCents;
+    if (principal !== null) {
+      const seatPrice = cents(context.rawMetadata?.necy_registration_price_cents) ||
+        cents(context.rawMetadata?.scholarship_default_price_cents) || REGISTRATION_PRICE_CENTS;
+      await recordScholarshipContribution(payload, checkout, principal, seatPrice, specificScholarshipSeat);
     }
   }
 
@@ -414,7 +467,7 @@ export function orderFromStripeMetadata(metadata: Record<string, string>, purcha
       sunday: count(metadata.necy_breakfast_sunday_qty) || breakfastCountFromLegacyText(metadata, "sunday"),
     },
     scholarship: {
-      enabled: bool(metadata.necy_has_scholarship) || count(metadata.scholarship_quantity) > 0,
+      enabled: bool(metadata.necy_has_scholarship) || count(metadata.necy_scholarship_qty) > 0 || count(metadata.scholarship_quantity) > 0,
       kind: useful(metadata.scholarship_recipient_email) ? "specific" : "general",
       amountCents: REGISTRATION_PRICE_CENTS,
       recipientName: useful(metadata.scholarship_recipient_name),
@@ -450,13 +503,15 @@ export async function recordStripeSession(payload: Payload, session: Stripe.Chec
     email: session.customer_details?.email || session.customer_email || useful(metadata.attendee_email, "unknown@stripe-import.invalid"),
   };
   const order = orderFromStripeMetadata(metadata, purchaser);
-  if (dataOrigin === "stripe_webhook" && order.scholarship.enabled && order.scholarship.kind === "general") {
-    // Read the paid scholarship line so larger donations are not reported as $40.
+  let scholarshipPrincipalCents: number | null = null;
+  if (dataOrigin === "stripe_webhook" && order.scholarship.enabled) {
+    // Use the charged line, including partial contributions and excluding the checkout fee.
     let scholarshipCents = 0;
     for await (const line of stripe.checkout.sessions.listLineItems(session.id, { limit: 100 })) {
-      if (/scholarship/i.test(line.description || "")) scholarshipCents += line.amount_total;
+      if (/scholarship/i.test(line.description || "")) scholarshipCents += line.amount_total - (line.amount_tax || 0);
     }
-    order.scholarship.amountCents = scholarshipCents || REGISTRATION_PRICE_CENTS * (count(metadata.necy_scholarship_qty) || count(metadata.scholarship_quantity) || 1);
+    scholarshipPrincipalCents = scholarshipCents || null;
+    if (scholarshipPrincipalCents !== null) order.scholarship.amountCents = scholarshipPrincipalCents;
   }
   const charge = paymentIntent ? paymentIntent.latest_charge : undefined;
   const chargeId = typeof charge === "string" ? charge : charge?.id;
@@ -480,7 +535,7 @@ export async function recordStripeSession(payload: Payload, session: Stripe.Chec
     cardFingerprint: card?.fingerprint || undefined,
     paymentSourceType: paymentIntent?.payment_method_types?.join(", "),
     rawMetadata: metadata,
-    scholarshipQuantity: count(metadata.necy_scholarship_qty) || count(metadata.scholarship_quantity) || (order.scholarship.enabled ? 1 : 0),
+    scholarshipPrincipalCents,
     breakfastUnitPriceCents: cents(metadata.necy_breakfast_unit_price_cents)
       || cents(metadata.breakfast_ticket_price_cents)
       || (metadata.necy_schema_version ? BREAKFAST_PRICE_CENTS : 2000),

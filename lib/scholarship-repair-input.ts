@@ -19,9 +19,13 @@ const receipt = z.strictObject({
   amountCents: amount,
   priceCents: amount,
   kind: z.enum(["donation", "general", "specific"]),
+  returnToPool: z.literal(true).optional(),
   stripe: stripeAliases.optional(),
   legacyCheckoutTotalCents: amount.optional(),
 }).superRefine((value, ctx) => {
+  if (value.returnToPool && (value.source !== "stripe" || value.kind !== "general")) {
+    ctx.addIssue({ code: "custom", path: ["returnToPool"], message: "Only verified general Stripe scholarships can be returned to the pool." });
+  }
   if (value.amountCents > value.grossCents ||
     (value.kind === "specific" && value.amountCents !== value.priceCents)) {
     ctx.addIssue({ code: "custom", path: ["amountCents"], message: "The reviewed scholarship principal is invalid." });

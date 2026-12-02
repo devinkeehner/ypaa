@@ -48,6 +48,13 @@ export async function POST(request: Request) {
     }
 
     const order = normalizeOrder(body.order);
+    const reportedOrder = body.order as { scholarship?: { amountCents?: unknown } } | undefined;
+    const reportedPrincipal = reportedOrder?.scholarship?.amountCents;
+    const scholarshipPrincipalCents = typeof reportedPrincipal === "number" && Number.isSafeInteger(reportedPrincipal) &&
+      reportedPrincipal > 0 && reportedPrincipal <= 500000 ? reportedPrincipal : null;
+    if (order.scholarship.enabled && order.scholarship.kind === "general" && scholarshipPrincipalCents !== null) {
+      order.scholarship.amountCents = scholarshipPrincipalCents;
+    }
     if (!validSoberDate(order.attendee.soberDate) || !validSoberDate(order.scholarship.recipientSoberDate))
       return NextResponse.json({ error: "Invalid sober date." }, { status: 400 });
     const payload = await getPayload({ config });
@@ -55,6 +62,7 @@ export async function POST(request: Request) {
       sourceKey,
       paymentSource,
       paymentStatus,
+      scholarshipPrincipalCents,
       dataOrigin,
       purchasedAt,
       stripeCheckoutSessionId: text(context.stripeCheckoutSessionId),

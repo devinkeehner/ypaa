@@ -31,6 +31,36 @@ const input = { purchaserName: "Synthetic Buyer", purchaserEmail: "buyer@example
   policy: Object.fromEntries(siteReg.POLICY_KEYS.map(key => [key, true])),
   scholarship: { enabled: true, kind: "specific", recipientName: "Synthetic Recipient", recipientEmail: "recipient@example.invalid", recipientState: "MA", recipientSoberDate: "2019-05-03" } };
 
+test("paid general scholarships credit the original principal once without issuing a seat", async () => {
+  const payload = memoryPayload();
+  const order = mainReg.normalizeOrder({ ...input, scholarship: { enabled: true, kind: "general", amountCents: 4500 } });
+  const context = { sourceKey: "stripe:cs_synthetic_pool", paymentSource: "stripe", paymentStatus: "paid", dataOrigin: "stripe_webhook",
+    purchasedAt: "2026-12-01T16:00:00Z", stripeCheckoutSessionId: "cs_synthetic_pool",
+    rawMetadata: { necy_registration_price_cents: "4500" }, scholarshipPrincipalCents: 1500 };
+  await mainRecords.recordRegistrationOrder(payload, order, context);
+  await mainRecords.recordRegistrationOrder(payload, order, { ...context, sourceKey: "other:callback", scholarshipPrincipalCents: 4500 });
+  const [contribution] = payload.rows.get("scholarship-contributions");
+  assert.equal(payload.rows.get("scholarship-contributions").length, 1);
+  assert.equal(contribution.checkoutOrder, payload.rows.get("checkout-orders")[0].id);
+  assert.equal(contribution.contributionType, "general_donation");
+  assert.equal(contribution.amountCents, 1500);
+  assert.equal(contribution.seatPriceCents, 4500);
+  assert.equal(contribution.allocatedCents, 0);
+  assert.equal(contribution.availableCents, 1500);
+  assert.deepEqual(payload.rows.get("registration-entitlements").map((seat) => seat.entitlementType), ["registration"]);
+
+  const named = mainReg.normalizeOrder({ ...input, selfRegistration: false });
+  await mainRecords.recordRegistrationOrder(payload, named, { ...context, sourceKey: "stripe:cs_synthetic_named",
+    stripeCheckoutSessionId: "cs_synthetic_named", scholarshipPrincipalCents: 4500 });
+  const specific = payload.rows.get("scholarship-contributions")[1];
+  const [assignedSeat] = payload.rows.get("registration-entitlements").filter((seat) => seat.entitlementType === "specific_scholarship");
+  assert.equal(assignedSeat.status, "assigned");
+  assert.deepEqual(assignedSeat.fundingContributions, [specific.id]);
+  assert.deepEqual(specific.fundedEntitlements, [assignedSeat.id]);
+  assert.equal(specific.allocatedCents, 4500);
+  assert.equal(specific.availableCents, 0);
+});
+
 test("optional calendar dates validate and remain absent from bounded Stripe metadata", () => {
   for (const reg of [siteReg, mainReg]) {
     for (const date of ["", undefined, "2020-02-29"]) assert.equal(reg.validateOrder(reg.normalizeOrder({ ...input, attendee: { ...input.attendee, soberDate: date } })), null);

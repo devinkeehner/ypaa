@@ -218,7 +218,7 @@ export async function importNormalizedPayments(payload: Payload, payments: Norma
       summary.created.checkoutOrders += 1;
       summary.created.attendees += (payment.order.selfRegistration ? 1 : 0) + (payment.order.scholarship.enabled && payment.order.scholarship.kind === "specific" ? 1 : 0);
       summary.created.breakfastTickets += Object.values(payment.breakfastCounts).reduce((sum, value) => sum + value, 0);
-      summary.created.entitlements += (payment.order.selfRegistration ? 1 : 0) + (payment.order.scholarship.enabled ? Math.max(1, payment.context.scholarshipQuantity || 1) : 0);
+      summary.created.entitlements += (payment.order.selfRegistration ? 1 : 0) + (payment.order.scholarship.enabled && payment.order.scholarship.kind === "specific" ? 1 : 0);
     } else {
       const result = await recordRegistrationOrder(payload, payment.order, payment.context);
       summary.created.attendees += result.attendees.created;

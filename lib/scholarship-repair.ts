@@ -40,6 +40,7 @@ export type ScholarshipRepairJournal = {
   sources: string[];
   created: { collection: "scholarship-contributions"; id: string; sourceKey: string }[];
   counts: { contributions: number; principalCents: number; allocatedCents: number };
+  voidedSeats?: { id: string; sourceKey: string }[];
 };
 
 type RepairOrder = Pick<CheckoutOrder, typeof stripeFields[number] | "id" | "sourceKey" | "rawMetadata" | "purchasedAt" |
@@ -47,7 +48,7 @@ type RepairOrder = Pick<CheckoutOrder, typeof stripeFields[number] | "id" | "sou
 type RepairHistory = Pick<HistoricalReceipt, "id" | "sourceKey" | "paymentAliases" | "checkoutOrder" | "paymentSource" |
   "paymentStatus" | "grossCents" | "purchasedAt" | "purchaseLines" | "historicalSource" | "updatedAt">;
 type RepairSeat = Pick<RegistrationEntitlement, "id" | "sourceKey" | "checkoutOrder" | "entitlementType" | "status" |
-  "fundingSource" | "fundingContributions" | "attendeeContact" | "sourceMetadata" | "updatedAt">;
+  "fundingSource" | "fundingContributions" | "attendeeContact" | "registration" | "assignedAt" | "sourceMetadata" | "updatedAt">;
 type RepairContribution = Pick<ScholarshipContribution, "id" | "sourceKey" | "checkoutOrder" | "historicalReceipt" |
   "contributionType" | "amountCents" | "allocatedCents" | "availableCents" | "seatPriceCents" | "fundedEntitlements" |
   "status" | "updatedAt">;
@@ -168,7 +169,7 @@ async function buildPlan(payload: Payload, manifest: ScholarshipRepairInput, req
     ...options, collection: "registration-entitlements",
     where: { and: [{ checkoutOrder: { in: orderIDs } }, { entitlementType: { in: ["general_scholarship", "specific_scholarship"] } }] },
     select: { sourceKey: true, checkoutOrder: true, entitlementType: true, status: true, fundingSource: true, fundingContributions: true,
-      attendeeContact: true, sourceMetadata: true, updatedAt: true },
+      attendeeContact: true, registration: true, assignedAt: true, sourceMetadata: true, updatedAt: true },
   }) : { docs: [] };
   const orderMatches = new Map<string, number>();
   for (const candidate of candidates) {
@@ -233,7 +234,12 @@ async function buildPlan(payload: Payload, manifest: ScholarshipRepairInput, req
     if (receipt.kind === "specific" && (seats.length !== 1 || receipt.amountCents < receipt.priceCents)) {
       return held("A specific scholarship requires one matching existing seat and adequate principal.");
     }
-    const seatValue = seats.length * receipt.priceCents;
+    if (receipt.returnToPool && (!order || seats.some((seat) => seat.status !== "unassigned" ||
+      seat.attendeeContact || seat.registration || seat.assignedAt ||
+      !seat.sourceKey.startsWith(`${order.sourceKey}:entitlement:general-scholarship:`)))) {
+      return held("Returning funds to the pool requires unassigned checkout-generated seats without a recipient or registration.");
+    }
+    const seatValue = receipt.returnToPool ? 0 : seats.length * receipt.priceCents;
     const allocatedCents = Math.min(receipt.amountCents, seatValue);
     const legacyNote = legacyTotal
       ? `The verified Stripe export gross was ${formatDollars.format(receipt.grossCents / 100)}. The legacy checkout stores ${formatDollars.format(receipt.amountCents / 100)}. This entry records only the verified scholarship principal and retains the original checkout.`
@@ -246,7 +252,9 @@ async function buildPlan(payload: Payload, manifest: ScholarshipRepairInput, req
     writes.set(receipt.sourceKey, { receipt, order, history, seats, sourceKey, allocatedCents, notes,
       historicalSource: line?.historicalSource ?? history?.historicalSource });
     return { ...row, action: "new", allocatedCents,
-      message: notes ?? (seats.length ? "Create and link the contribution to existing scholarship seats." : "Create the unallocated contribution.") };
+      message: receipt.returnToPool && seats.length
+        ? `Add the full principal to the available fund and void ${seats.length} unassigned checkout-generated seat(s).`
+        : notes ?? (seats.length ? "Create and link the contribution to existing scholarship seats." : "Create the unallocated contribution.") };
   });
   const counts = { new: 0, matched: 0, review: 0, principalCents: 0, allocatedCents: 0 };
   for (const row of rows) {
@@ -286,15 +294,22 @@ export async function applyScholarshipRepair(payload: Payload, manifest: Scholar
     const contribution = await payload.create({
       ...options, collection: "scholarship-contributions", data: {
         sourceKey, checkoutOrder: order?.id, historicalReceipt: history?.id,
-        contributorContact: idOf(order?.purchaserContact), contributionType: contributionType[receipt.kind],
+        contributorContact: idOf(order?.purchaserContact), contributionType: receipt.returnToPool ? "general_donation" : contributionType[receipt.kind],
         amountCents: receipt.amountCents, allocatedCents, availableCents: receipt.amountCents - allocatedCents, seatPriceCents: receipt.priceCents,
         specificRecipientContact: receipt.kind === "specific" ? idOf(seats[0]?.attendeeContact) : undefined,
-        fundedEntitlements: seats.map(({ id }) => id), purchasedAt: order?.purchasedAt ?? history?.purchasedAt, status: "active",
+        fundedEntitlements: receipt.returnToPool ? [] : seats.map(({ id }) => id), purchasedAt: order?.purchasedAt ?? history?.purchasedAt, status: "active",
         dataOrigin: "historical_import", notes, historicalSource, sourceMetadata: { scholarshipRepairBatch: batchID },
       },
     });
     for (const seat of seats) {
-      await payload.update({ ...options, collection: "registration-entitlements", id: seat.id, data: { fundingContributions: [contribution.id] } });
+      if (receipt.returnToPool) {
+        await payload.update({ ...options, collection: "registration-entitlements", id: seat.id, data: {
+          status: "voided", assignmentNote: "General scholarship principal returned to the fund.",
+        } });
+        (journal.voidedSeats ??= []).push({ id: seat.id, sourceKey: seat.sourceKey });
+      } else {
+        await payload.update({ ...options, collection: "registration-entitlements", id: seat.id, data: { fundingContributions: [contribution.id] } });
+      }
     }
     journal.created.push({ collection: "scholarship-contributions", id: contribution.id, sourceKey });
     journal.counts.contributions++;

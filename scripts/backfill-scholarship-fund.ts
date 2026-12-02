@@ -132,7 +132,9 @@ for (const item of inputs) {
     summary.warnings.push(`${item.payment.context.sourceKey}: checkout order or contributor contact is missing`);
     continue;
   }
-  const directEntitlements = (await Promise.all(item.directEntitlementKeys.map((sourceKey) => findBySourceKey(payload, "registration-entitlements", sourceKey)))).filter(Boolean);
+  const directEntitlements = (await Promise.all(item.directEntitlementKeys.map((sourceKey) => findBySourceKey(payload, "registration-entitlements", sourceKey))))
+    .filter((seat) => seat && (seat.status === "unassigned" || seat.status === "assigned" || seat.status === "redeemed"));
+  const allocatedCents = Math.min(item.amountCents, directEntitlements.length * REGISTRATION_PRICE_CENTS);
   const specificRecipientContact = item.type === "specific_person_scholarship" ? idOf(directEntitlements[0]?.attendeeContact) : undefined;
   const sourceKey = `${item.payment.context.sourceKey}:scholarship-contribution:1`;
   const result = await upsertContribution(payload, sourceKey, {
@@ -140,8 +142,8 @@ for (const item of inputs) {
     contributorContact,
     contributionType: item.type,
     amountCents: item.amountCents,
-    allocatedCents: item.type === "general_donation" ? 0 : item.amountCents,
-    availableCents: item.type === "general_donation" ? item.amountCents : 0,
+    allocatedCents,
+    availableCents: item.amountCents - allocatedCents,
     seatPriceCents: REGISTRATION_PRICE_CENTS,
     specificRecipientContact,
     fundedEntitlements: directEntitlements.map((entitlement) => entitlement!.id),
