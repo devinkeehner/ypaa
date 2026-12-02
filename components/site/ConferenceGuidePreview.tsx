@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { conferenceDates, conferenceGuidePath, upcomingConventionsId, upcomingYpaaConferences } from "@/lib/ypaa-conferences";
 
+import blocks from "@/puck/puck.module.css";
 import styles from "./YpaaConferenceGuide.module.css";
 
 export function ConferenceGuidePreview({ now, previousId }: { now: number; previousId?: string }) {
@@ -10,20 +11,21 @@ export function ConferenceGuidePreview({ now, previousId }: { now: number; previ
     .slice(0, 3);
 
   return (
-    <section aria-labelledby="upcoming-conventions-heading" className={styles.preview} id={upcomingConventionsId}>
+    <section aria-labelledby="upcoming-conventions-heading" className={blocks.directory} id={upcomingConventionsId}>
       {previousId && previousId !== upcomingConventionsId ? <span id={previousId} /> : null}
-      <div className={styles.shell}>
-        <div className={styles.previewHeader}>
+      <div className={`${blocks.shell} ${blocks.twoCol}`}>
+        <div>
+          <p className={blocks.eyebrow}>Around the Northeast</p>
           <h2 id="upcoming-conventions-heading">Upcoming YPAA Conventions</h2>
-          <Link className={styles.button} href={conferenceGuidePath}>See the full conference guide</Link>
+          <Link className={blocks.button} href={conferenceGuidePath}>See the full conference guide</Link>
         </div>
         {conferences.length ? (
           <ul className={styles.previewList}>
             {conferences.map((conference) => (
               <li key={conference.title}>
-                <strong>{conference.title}</strong>
-                <span>{conferenceDates(conference)}</span>
-                <span>{conference.location}</span>
+                <div><Link href={`${conferenceGuidePath}#${conference.id}`}><strong>{conference.title}</strong></Link>
+                <small>{conferenceDates(conference)}</small>
+                <span>{conference.location}</span></div>
               </li>
             ))}
           </ul>

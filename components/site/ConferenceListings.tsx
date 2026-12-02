@@ -48,12 +48,15 @@ export function ConferenceListings({ conferences }: { conferences: YpaaConferenc
               <div className={styles.details}>
                 <h3>{conference.title}</h3>
                 <p>{conference.name}{conference.related ? " · Related A.A. event" : ""}</p>
-                <p>{conference.venue}</p>
+                <details className={styles.more}>
+                  <summary>Venue and host links<span className="sr-only"> for {conference.title}</span></summary>
+                  <p>{conference.venue}</p>
                 <ul aria-label={`Links for ${conference.title}`} className={styles.eventLinks}>
                   {conference.links.map(({ label, url }) => (
                     <li key={url}><a className={styles.hostLink} href={url}>{label}</a></li>
                   ))}
                 </ul>
+                </details>
               </div>
             </li>
           ))}
