@@ -1,0 +1,199 @@
+.shell {
+  margin-inline: auto;
+  max-width: 74rem;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+}
+
+.guide, .preview {
+  background: var(--tenant-light-background, #f5eee1);
+  color: var(--tenant-dark-text, #171614);
+  line-height: 1.5;
+}
+
+.preview {
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+  scroll-margin-top: 6rem;
+}
+
+.previewHeader {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+}
+
+.previewHeader h2, .listSection h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.previewList, .conferenceList {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.previewList {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.previewList li {
+  border: 1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-top: 3px solid var(--tenant-primary, #e85e27);
+  display: grid;
+  gap: .25rem;
+  padding: 1rem;
+}
+
+.previewList strong {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.hero {
+  background: radial-gradient(ellipse at 90% 10%, var(--tenant-secondary, #31275a), var(--tenant-background, #0c0d0e) 72%);
+  color: var(--tenant-light-text, #f4e8d3);
+  padding-block: clamp(2.25rem, 7vw, 5.5rem);
+}
+
+.hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1;
+  margin: 1.1rem 0;
+  text-wrap: balance;
+}
+
+.hero p {
+  font-size: 1.12rem;
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+}
+
+.back, .hostLink {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+
+.button {
+  background: var(--tenant-accent, #ffd76a);
+  border: 1px solid var(--tenant-dark-text, #171614);
+  border-radius: .3rem;
+  color: var(--tenant-dark-text, #171614);
+  display: inline-block;
+  font-weight: 800;
+  padding: .7rem 1rem;
+  text-decoration: none;
+}
+
+.button:hover {
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.guide a:focus-visible, .preview a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.listSection {
+  padding-block: clamp(2.3rem, 6vw, 4.5rem);
+}
+
+.conference {
+  align-items: start;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  display: grid;
+  gap: .65rem 1.75rem;
+  grid-template-columns: minmax(9rem, .9fr) minmax(0, 2fr);
+  padding-block: 1.15rem;
+}
+
+.conference:last-child {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.when {
+  display: grid;
+  gap: .2rem;
+}
+
+.when :first-child {
+  font-weight: 800;
+}
+
+.details h3 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  margin: 0 0 .3rem;
+  overflow-wrap: anywhere;
+}
+
+.details p, .note {
+  margin: .2rem 0 0;
+}
+
+.note {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 42rem) {
+  .previewList, .conference {
+    grid-template-columns: 1fr;
+  }
+
+  .hostLink {
+    justify-self: start;
+  }
+}
+
+.filters {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(0, 1fr));
+  margin-block: 1.5rem;
+}
+
+.filters label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 750;
+}
+
+.filters :is(input, select) {
+  background: var(--tenant-light-background, #f5eee1);
+  border: 1px solid currentColor;
+  border-radius: .3rem;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: .4rem .65rem;
+}
+
+.eventLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0;
+}
+
+@media (max-width: 42rem) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}

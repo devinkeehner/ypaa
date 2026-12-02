@@ -12,6 +12,8 @@ import { HOTEL_REQUEST_HEADING, HOTEL_REQUEST_INTRO } from "@/lib/hotel-request-
 import { Countdown } from "@/components/site/Countdown";
 import { requestNavigationWarning } from "@/components/site/navigation-warning";
 import { ProgramExplorer } from "@/components/site/ProgramExplorer";
+import { ConferenceGuidePreview } from "@/components/site/ConferenceGuidePreview";
+import { isUpcomingConferencesLabel, upcomingConventionsId } from "@/lib/ypaa-conferences";
 import { PuckRichTextSwitchField } from "@/components/admin/PuckRichTextSwitchField";
 import { PuckCanvasRichTextField } from "@/components/admin/PuckCanvasRichTextContext";
 import { contextualActionName } from "@/puck/action-accessibility.js";
@@ -1389,6 +1391,46 @@ export function normalizePuckRichTextData(data: NECYPAAData, editor = false): NE
   };
 }
 
+const conferencePreviewType = "ConferenceGuidePreview";
+
+const publicPuckConfig = {
+  ...puckConfig,
+  components: {
+    ...puckConfig.components,
+    [conferencePreviewType]: {
+      render: ({ previousId }: { previousId?: string }) => <PublicConferenceGuidePreview previousId={previousId} />,
+    },
+  },
+} as unknown as Config;
+
+function PublicConferenceGuidePreview({ previousId }: { previousId?: string }) {
+  const now = useContext(HomepageNowContext);
+  return now === null ? null : <ConferenceGuidePreview now={now} previousId={previousId} />;
+}
+
+function withConferenceGuidePreview(data: NECYPAAData): NECYPAAData {
+  const content = [...data.content];
+  const existingIndex = content.findIndex(({ type, props }) =>
+    type === "MeetingDirectory" && (
+      props.id === upcomingConventionsId ||
+      isUpcomingConferencesLabel(summaryText(props.heading))
+    ),
+  );
+  const previousId = existingIndex < 0 ? undefined : content[existingIndex].props.id;
+  const preview = {
+    type: conferencePreviewType,
+    props: { id: "conference-guide-preview", previousId: typeof previousId === "string" ? previousId : undefined },
+  };
+
+  if (existingIndex >= 0) {
+    content.splice(existingIndex, 1, preview);
+  } else {
+    const eventsIndex = content.findLastIndex(({ type }) => type === "Events");
+    content.splice(eventsIndex < 0 ? content.length : eventsIndex + 1, 0, preview);
+  }
+  return { ...data, content };
+}
+
 export function PublicPuckRender({ data, homepageNow }: { data: NECYPAAData; homepageNow?: number }) {
   // Pass the server's instant through hydration. Only the homepage enables this clock.
   const [now, setNow] = useState<number | null>(homepageNow ?? null);
@@ -1405,5 +1447,12 @@ export function PublicPuckRender({ data, homepageNow }: { data: NECYPAAData; hom
       window.removeEventListener("focus", update);
     };
   }, [homepageNow]);
-  return <HomepageNowContext.Provider value={homepageNow === undefined ? null : now}><Render config={puckConfig as unknown as Config} data={normalizePuckRichTextData(data)} /></HomepageNowContext.Provider>;
+  const publicData = normalizePuckRichTextData(data);
+  const isHomepage = homepageNow !== undefined;
+
+  return (
+    <HomepageNowContext.Provider value={isHomepage ? now : null}>
+      <Render config={publicPuckConfig} data={isHomepage ? withConferenceGuidePreview(publicData) : publicData} />
+    </HomepageNowContext.Provider>
+  );
 }

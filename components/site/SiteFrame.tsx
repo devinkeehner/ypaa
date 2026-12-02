@@ -5,6 +5,7 @@ import { Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import type { NavigationWarningDetail } from "./navigation-warning";
 import { isMerchLink } from "@/lib/merchandise-visibility";
+import { isUpcomingConferencesLabel, upcomingConventionsId } from "@/lib/ypaa-conferences";
 import { CartLink } from "./CartLink";
 import { useTenantTheme, type HeaderNavigationItem, type FooterLink } from "./TenantThemeProvider";
 import { HeaderNavigationItems, HeaderNavLink as NavLink } from "./HeaderNavigation";
@@ -48,7 +49,11 @@ function isDisabledPublicSurface(url: string) {
 
 export function SiteFrame({ children, mainId }: { children: React.ReactNode; mainId: string }) {
   const tenant = useTenantTheme();
-  const navItems = filterHeaderNavigation(normalizeHeaderNavigation(tenant.headerNavigation?.length ? tenant.headerNavigation : fallbackNavItems), (url) => !isDisabledPublicSurface(url) && (tenant.merchEnabled || !isMerchLink(url)));
+  const configuredNav = normalizeHeaderNavigation(tenant.headerNavigation?.length ? tenant.headerNavigation : fallbackNavItems);
+  const navItems = filterHeaderNavigation(configuredNav, (url) => !isDisabledPublicSurface(url) && (tenant.merchEnabled || !isMerchLink(url)))
+    .map((item) => isUpcomingConferencesLabel(item.label) && /^(?:\/(?:home)?|)#/.test(item.url)
+      ? { ...item, url: `/#${upcomingConventionsId}` }
+      : item);
   const navLinks = navItems.filter((item) => item.style !== "button");
   const actionItems = navItems.filter((item) => item.style === "button");
   const mobileActionRows = Math.max(1, Math.ceil(actionItems.length / 2));

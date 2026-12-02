@@ -1,0 +1,777 @@
+[
+  {
+    "id": "necypaa",
+    "title": "NECYPAA XXXVI",
+    "name": "Northeast Convention of Young People in AA",
+    "location": "Hartford, Connecticut",
+    "venue": "Hartford Marriott Downtown, 200 Columbus Blvd., Hartford, CT 06103",
+    "links": [
+      {
+        "label": "Conference details",
+        "url": "/#hero"
+      },
+      {
+        "label": "Register",
+        "url": "https://reg.necypaact.com/"
+      },
+      {
+        "label": "Marriott group rate",
+        "url": "https://www.marriott.com/event-reservations/reservation-link.mi?id=1770049957031&key=GRP&app=resvlink"
+      }
+    ],
+    "startsOn": "2026-12-31",
+    "endsOn": "2027-01-03",
+    "country": "United States",
+    "northeast": true
+  },
+  {
+    "id": "wacypaa",
+    "title": "WACYPAA",
+    "name": "Western Area Conference of Young People in AA",
+    "location": "Salt Lake City, Utah",
+    "venue": "Hilton Salt Lake City Center, 255 South West Temple, Salt Lake City, UT 84101",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://wacypaa28.org/"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://pci.jotform.com/form/260304643428049"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://book.passkey.com/event/51230222/owner/1422/home"
+      },
+      {
+        "label": "Thursday room update",
+        "url": "https://wacypaa28.org/thursday-room-block/"
+      }
+    ],
+    "startsOn": "2026-12-31",
+    "endsOn": "2027-01-03",
+    "country": "United States"
+  },
+  {
+    "id": "scancypaa",
+    "title": "SCANCYPAA",
+    "name": "Scandinavian Convention of Young People in AA",
+    "location": "Oslo, Norway",
+    "venue": "Vestre Frikirke, Pilestredet 69, 0350 Oslo, Norway",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.scancypaa.org/"
+      },
+      {
+        "label": "Register",
+        "url": "https://www.scancypaa.org/vasteras-2025/registration/"
+      },
+      {
+        "label": "Nearby hotels & discounts",
+        "url": "https://www.scancypaa.org/vasteras-2025/recommended-hotels/"
+      },
+      {
+        "label": "AA Europe listing",
+        "url": "https://alcoholics-anonymous.eu/event/scancypaa-2026"
+      }
+    ],
+    "startsOn": "2027-01-01",
+    "endsOn": "2027-01-03",
+    "country": "Norway"
+  },
+  {
+    "id": "moscypaa",
+    "title": "MOSCYPAA",
+    "name": "Missouri State Conference of Young People in AA",
+    "location": "Columbia, Missouri",
+    "venue": "Wyndham Executive Center Columbia, 2200 Interstate 70 Dr. SW, Columbia, MO 65203",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.moscypaa.org/"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://givebutter.com/MOSCYPAA"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://www.moscypaa.org/book"
+      },
+      {
+        "label": "Western Area of Missouri AA listing",
+        "url": "https://wamo-aa.org/event/missouri-state-conference-for-young-people-in-aa-moscypaa/"
+      }
+    ],
+    "startsOn": "2027-01-08",
+    "endsOn": "2027-01-10",
+    "country": "United States"
+  },
+  {
+    "id": "sccypaa",
+    "title": "SCCYPAA",
+    "name": "South Carolina Conference of Young People in AA",
+    "location": "Florence, South Carolina",
+    "venue": "Staybridge Suites Florence Center, 150 Westpark Drive, Florence, SC 29501",
+    "links": [
+      {
+        "label": "Conference & hotel booking",
+        "url": "https://sccypaa.net/"
+      },
+      {
+        "label": "Registration & room rates",
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSdhCdgAFCdLYtcR-6d5wS7J5FHcF9Y88hX4iPBstDaoYYdhkA/viewform"
+      }
+    ],
+    "startsOn": "2027-01-08",
+    "endsOn": "2027-01-10",
+    "country": "United States"
+  },
+  {
+    "id": "iwc",
+    "title": "IWC",
+    "name": "International Women’s Conference",
+    "location": "Buffalo, New York · Online option",
+    "venue": "Buffalo Convention Center, 153 Franklin Street, Buffalo, NY 14202, and online",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://internationalwomensconference.org/"
+      },
+      {
+        "label": "Registration & attendance options",
+        "url": "https://internationalwomensconference.org/register-2027/"
+      },
+      {
+        "label": "Hotel alternatives",
+        "url": "https://internationalwomensconference.org/hotel-2027/"
+      }
+    ],
+    "startsOn": "2027-02-11",
+    "endsOn": "2027-02-14",
+    "country": "United States",
+    "related": true
+  },
+  {
+    "id": "nhscypaa",
+    "title": "NHSCYPAA",
+    "name": "New Hampshire State Conference of Young People in AA",
+    "location": "Nashua, New Hampshire",
+    "venue": "Courtyard by Marriott Nashua is the official room block. For GPS, Marriott gives 2200 Southwood Drive, Nashua, NH 03063.",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.nhscypaa.com/"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://www.nhscypaa.com/preregistration"
+      },
+      {
+        "label": "Host’s hotel information",
+        "url": "https://www.nhscypaa.com/hotel"
+      },
+      {
+        "label": "Marriott group rate",
+        "url": "https://www.marriott.com/event-reservations/reservation-link.mi?id=1791491698182&key=GRP&app=resvlink"
+      }
+    ],
+    "startsOn": "2027-02-12",
+    "endsOn": "2027-02-14",
+    "country": "United States",
+    "northeast": true
+  },
+  {
+    "id": "snowypaa",
+    "title": "SNOWYPAA",
+    "name": "Vermont ski weekend",
+    "location": "Jay, Vermont",
+    "venue": "Jay Peak Resort, Jay, Vermont",
+    "links": [
+      {
+        "label": "Conference & payment details",
+        "url": "https://snowypaa.com/"
+      },
+      {
+        "label": "Registration form",
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSefhlcpaqzPz9LA_uTk5QY1UVdyVAQpEBB0cctR6-U1UKfsMw/viewform"
+      }
+    ],
+    "startsOn": "2027-02-19",
+    "endsOn": "2027-02-21",
+    "country": "United States",
+    "northeast": true
+  },
+  {
+    "id": "tqcypaa1",
+    "title": "TQCYPAA · Q1",
+    "name": "Texas Quarterly Conference · First quarter",
+    "location": "New Braunfels, Texas",
+    "venue": "Slumber Falls Camp, 3610 River Road, New Braunfels, TX 78132",
+    "links": [
+      {
+        "label": "Conference & quarterly dates",
+        "url": "https://www.tqcypaa.org/"
+      },
+      {
+        "label": "Registration options",
+        "url": "https://www.tqcypaa.org/register"
+      },
+      {
+        "label": "Camp & packing list",
+        "url": "https://www.tqcypaa.org/more-about-camp"
+      }
+    ],
+    "startsOn": "2027-02-19",
+    "endsOn": "2027-02-21",
+    "country": "United States"
+  },
+  {
+    "id": "wicypaa",
+    "title": "WICYPAA",
+    "name": "Wisconsin Conference of Young People in AA",
+    "location": "Green Bay, Wisconsin",
+    "venue": "Oneida Casino Hotel, 2040 Airport Drive, Green Bay, WI 54313 (hotel’s address)",
+    "links": [
+      {
+        "label": "Conference & group booking details",
+        "url": "https://www.wicypaa2027.com/"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://www.wicypaa2027.com/event-details/wicypaa-green-bay-2027"
+      },
+      {
+        "label": "Hotel address & phone",
+        "url": "https://oneidacasinohotel.com/contact/"
+      }
+    ],
+    "startsOn": "2027-02-19",
+    "endsOn": "2027-02-21",
+    "country": "United States"
+  },
+  {
+    "id": "iscypaa",
+    "title": "ISCYPAA",
+    "name": "Illinois State Conference of Young People in AA",
+    "location": "Quincy, Illinois",
+    "venue": "DoubleTree by Hilton, 201 S. 3rd St., Quincy, IL",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.iscypaa.org/"
+      },
+      {
+        "label": "Preregister for ISCYPAA XLIV",
+        "url": "https://www.iscypaa.org/2027-conference.html"
+      }
+    ],
+    "startsOn": "2027-03-05",
+    "endsOn": "2027-03-07",
+    "country": "United States"
+  },
+  {
+    "id": "snowypaa-west",
+    "title": "SNOWYPAA WEST",
+    "name": "California ski weekend",
+    "location": "Tahoe City, California",
+    "venue": "Granlibakken Tahoe, 725 Granlibakken Road, Tahoe City, CA 96145",
+    "links": [
+      {
+        "label": "Conference & lodging",
+        "url": "https://www.snowypaawest.com/"
+      },
+      {
+        "label": "Event and registration instructions",
+        "url": "https://partiful.com/e/Ncr8ucteUABLKJ7SkJaH"
+      },
+      {
+        "label": "Granlibakken Tahoe",
+        "url": "https://www.granlibakken.com/"
+      }
+    ],
+    "startsOn": "2027-03-11",
+    "endsOn": "2027-03-14",
+    "country": "United States"
+  },
+  {
+    "id": "ireypaa",
+    "title": "IREYPAA",
+    "name": "All-Ireland Convention of Young People in AA",
+    "location": "Bundoran, County Donegal, Ireland",
+    "venue": "Great Northern Hotel, Sea Road, Finner, Bundoran, County Donegal F94 YX30",
+    "links": [
+      {
+        "label": "Conference & travel",
+        "url": "https://ireypaa.org/"
+      },
+      {
+        "label": "Pre-register",
+        "url": "https://pay.sumup.com/b2c/QQRD9SUI"
+      },
+      {
+        "label": "Great Northern Hotel",
+        "url": "https://www.greatnorthernhotel.com/"
+      }
+    ],
+    "startsOn": "2027-03-19",
+    "endsOn": "2027-03-21",
+    "country": "Ireland"
+  },
+  {
+    "id": "acypaa",
+    "title": "ACYPAA",
+    "name": "All California Young People in AA Roundup",
+    "location": "Ontario, California",
+    "venue": "Delta Hotels Ontario Airport, 2200 E. Holt Boulevard, Ontario, CA 91761",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.acypaa.org/"
+      },
+      {
+        "label": "Pre-register",
+        "url": "https://www.acypaa.org/event-details/54th-acypaa-roundup"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://www.marriott.com/event-reservations/reservation-link.mi?id=1781307741184&key=GRP&app=resvlink&_p=c11333dc9a0162eeeb1590fce1bc"
+      },
+      {
+        "label": "Local AA event listing",
+        "url": "https://www.aanoc.org/events/acypaa-54/"
+      }
+    ],
+    "startsOn": "2027-04-15",
+    "endsOn": "2027-04-18",
+    "country": "United States"
+  },
+  {
+    "id": "italypaa",
+    "title": "ITALYPAA",
+    "name": "Italian convention of Young People in AA",
+    "location": "Peschiera del Garda, Italy",
+    "venue": "Parc Hotel, Via Paradiso di Sopra, 37019 Peschiera del Garda (VR)",
+    "links": [
+      {
+        "label": "Conference & registration",
+        "url": "https://italypaa.org/en/conventions/"
+      },
+      {
+        "label": "2027 host website",
+        "url": "https://sites.google.com/view/italypaa9/home"
+      },
+      {
+        "label": "Parc Hotel",
+        "url": "https://www.parchotelpeschiera.it/en/"
+      }
+    ],
+    "startsOn": "2027-04-16",
+    "endsOn": "2027-04-18",
+    "country": "Italy"
+  },
+  {
+    "id": "ozarkypaa",
+    "title": "OZARKYPAA",
+    "name": "Ozark regional campout",
+    "location": "Jasper, Arkansas",
+    "venue": "Camp Orr, Camp Orr Road, Jasper, AR 72641",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://ozarkypaa.org/"
+      },
+      {
+        "label": "Pre-register",
+        "url": "https://ozarkypaa.org/shop/"
+      },
+      {
+        "label": "Camp and arrival details",
+        "url": "https://ozarkypaa.org/camp-orr-info/"
+      }
+    ],
+    "startsOn": "2027-05-07",
+    "endsOn": "2027-05-09",
+    "country": "United States"
+  },
+  {
+    "id": "tqcypaa2",
+    "title": "TQCYPAA · Q2",
+    "name": "Texas Quarterly Conference · Second quarter",
+    "location": "New Braunfels, Texas",
+    "venue": "Slumber Falls Camp, 3610 River Road, New Braunfels, TX 78132, is the site listed by TQCYPAA. Check the venue for this quarter with the host.",
+    "links": [
+      {
+        "label": "Conference & quarterly dates",
+        "url": "https://www.tqcypaa.org/"
+      },
+      {
+        "label": "Registration options",
+        "url": "https://www.tqcypaa.org/register"
+      },
+      {
+        "label": "Camp & packing list",
+        "url": "https://www.tqcypaa.org/more-about-camp"
+      }
+    ],
+    "startsOn": "2027-05-14",
+    "endsOn": "2027-05-16",
+    "country": "United States"
+  },
+  {
+    "id": "eacypaa",
+    "title": "EACYPAA",
+    "name": "Eastern Area Convention of Young People in AA",
+    "location": "Philadelphia, Pennsylvania",
+    "venue": "Sheraton Philadelphia Downtown, 201 N. 17th Street, Philadelphia, PA 19103",
+    "links": [
+      {
+        "label": "Convention website",
+        "url": "https://eacypaaxxiii.wixsite.com/home"
+      },
+      {
+        "label": "Pre-register",
+        "url": "https://eacypaainc.square.site/"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://www.marriott.com/event-reservations/reservation-link.mi?id=1779463966259&key=GRP&app=resvlink&_p=c91229c09a057af1e21c90ffedb7"
+      },
+      {
+        "label": "Local AA event listing",
+        "url": "https://aad47.org/event/eacypaa-2027"
+      }
+    ],
+    "startsOn": "2027-05-27",
+    "endsOn": "2027-05-30",
+    "country": "United States",
+    "northeast": true
+  },
+  {
+    "id": "ucypaa",
+    "title": "UCYPAA",
+    "name": "Utah Conference of Young People in AA",
+    "location": "Collinston, Utah · Check camp location",
+    "venue": "Camp Fife, 1905 Camp Fife Road, Collinston, UT 84306 (registration header)",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.ucypaa.org/"
+      },
+      {
+        "label": "2027 campout registration",
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSezZDqLpenDwr0xpx0OuIWRekz89xmrXczJzB2OKdBRrXumaA/viewform"
+      }
+    ],
+    "startsOn": "2027-05-28",
+    "endsOn": "2027-05-30",
+    "country": "United States"
+  },
+  {
+    "id": "raftypaa",
+    "title": "RAFTYPAA",
+    "name": "Wisconsin rafting weekend",
+    "location": "Silver Cliff, Wisconsin",
+    "venue": "Kosir’s Rapid Rafts & Campground, W14073 County Road C, Silver Cliff, WI 54104",
+    "links": [
+      {
+        "label": "2027 registration & camping",
+        "url": "https://www.raftypaa.org/product/2027-pre-registration/RT72UPFGH6C7WFDE5YKHULAP"
+      },
+      {
+        "label": "Campground and directions",
+        "url": "https://kosirs.com/contact-us"
+      },
+      {
+        "label": "Roundup website",
+        "url": "https://www.raftypaa.org/"
+      }
+    ],
+    "startsOn": "2027-06-03",
+    "endsOn": "2027-06-06",
+    "country": "United States"
+  },
+  {
+    "id": "sercypaa",
+    "title": "SERCYPAA",
+    "name": "Southeast Regional Conference of Young People in AA",
+    "location": "Little Rock, Arkansas",
+    "venue": "Four Points by Sheraton Little Rock Midtown, 925 S. University Avenue, Little Rock, AR 72204",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://sercypaa27.com/"
+      },
+      {
+        "label": "Register",
+        "url": "https://sercypaa27.com/register"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://www.marriott.com/event-reservations/reservation-link.mi?id=1790706366383&key=GRP&app=resvlink&_p=c11433dc990a67eee31a88e3eab4b8"
+      }
+    ],
+    "startsOn": "2027-06-24",
+    "endsOn": "2027-06-27",
+    "country": "United States"
+  },
+  {
+    "id": "swacypaa",
+    "title": "SWACYPAA",
+    "name": "Southwestern Area Conference of Young People in AA",
+    "location": "Cathedral City, California",
+    "venue": "DoubleTree by Hilton Hotel Golf Resort Palm Springs, 67967 Vista Chino, Cathedral City, CA 92234",
+    "links": [
+      {
+        "label": "2027 conference & hotel link",
+        "url": "https://www.swacypaaxiii.org/"
+      },
+      {
+        "label": "Register",
+        "url": "https://www.tickettailor.com/events/swacypaaxiii/2297234"
+      },
+      {
+        "label": "Hotel details",
+        "url": "https://www.hilton.com/en/hotels/pspdpdt-doubletree-golf-resort-palm-springs/"
+      }
+    ],
+    "startsOn": "2027-07-08",
+    "endsOn": "2027-07-11",
+    "country": "United States"
+  },
+  {
+    "id": "kcypaa",
+    "title": "KCYPAA",
+    "name": "Kentucky Conference of Young People in AA",
+    "location": "Lexington, Kentucky",
+    "venue": "Clarion Hotel Conference Center North, 1950 Newtown Pike, Lexington, KY 40511",
+    "links": [
+      {
+        "label": "2027 conference & flyer",
+        "url": "https://www.kcypaa.org/kcypaa-2025"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSeJge4XIYyoBXdq4WwW7zVFOViu2GSXxqjhXk0a7eU365Fg7Q/viewform"
+      },
+      {
+        "label": "Hotel contact",
+        "url": "https://www.clarionhotellex.com/contact-hotel-near-lex-airport.html"
+      }
+    ],
+    "startsOn": "2027-07-09",
+    "endsOn": "2027-07-11",
+    "country": "United States"
+  },
+  {
+    "id": "fcypaa",
+    "title": "FCYPAA",
+    "name": "Florida Conference of Young People in AA",
+    "location": "Palm Harbor, Florida",
+    "venue": "Innisbrook Golf Resort, 36750 U.S. Highway 19 North, Palm Harbor, FL 34684",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://44.fcypaa.net/"
+      },
+      {
+        "label": "Preregister",
+        "url": "https://44.fcypaa.net/product-page/fcypaa-44-pre-registration"
+      },
+      {
+        "label": "Hotel & travel",
+        "url": "https://44.fcypaa.net/hotel"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://book.passkey.com/e/51362715"
+      }
+    ],
+    "startsOn": "2027-07-16",
+    "endsOn": "2027-07-18",
+    "country": "United States"
+  },
+  {
+    "id": "ndypaa",
+    "title": "NDYPAA",
+    "name": "North Dakota Conference of Young People in AA",
+    "location": "Fargo, North Dakota",
+    "venue": "Fargo, North Dakota. The host has yet to identify a conference venue.",
+    "links": [
+      {
+        "label": "Conference & dated flyer",
+        "url": "https://ndypaa.com/"
+      },
+      {
+        "label": "Host hotel updates",
+        "url": "https://ndypaa.com/hotel/"
+      }
+    ],
+    "startsOn": "2027-07-23",
+    "endsOn": "2027-07-25",
+    "country": "United States"
+  },
+  {
+    "id": "lascypaa",
+    "title": "LASCYPAA",
+    "name": "Louisiana State Conference of Young People in AA",
+    "location": "New Orleans, Louisiana",
+    "venue": "Sheraton New Orleans Hotel, 500 Canal Street, New Orleans, LA 70130",
+    "links": [
+      {
+        "label": "2027 host & hotel",
+        "url": "https://www.lascypaa.org/contactus"
+      },
+      {
+        "label": "Registration & times",
+        "url": "https://www.lascypaa.org/event-details/lascypaa-xli"
+      },
+      {
+        "label": "Group hotel booking",
+        "url": "https://book.passkey.com/e/51296917"
+      }
+    ],
+    "startsOn": "2027-07-30",
+    "endsOn": "2027-08-01",
+    "country": "United States"
+  },
+  {
+    "id": "wscypaa",
+    "title": "WSCYPAA",
+    "name": "Washington State Conference of Young People in AA",
+    "location": "Spokane Valley, Washington",
+    "venue": "Mirabeau Park Hotel, 1100 N. Sullivan Road, Spokane Valley, WA 99037",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.wscypaa.org/"
+      },
+      {
+        "label": "Register for WSCYPAA X",
+        "url": "https://www.wscypaa.org/events/wscypaa-x"
+      }
+    ],
+    "startsOn": "2027-07-30",
+    "endsOn": "2027-08-01",
+    "country": "United States"
+  },
+  {
+    "id": "tqcypaa3",
+    "title": "TQCYPAA · Q3",
+    "name": "Texas Quarterly Conference · Third quarter",
+    "location": "New Braunfels, Texas",
+    "venue": "Slumber Falls Camp, 3610 River Road, New Braunfels, TX 78132, is the site listed by TQCYPAA. Check the venue for this quarter with the host.",
+    "links": [
+      {
+        "label": "Conference & quarterly dates",
+        "url": "https://www.tqcypaa.org/"
+      },
+      {
+        "label": "Registration options",
+        "url": "https://www.tqcypaa.org/register"
+      },
+      {
+        "label": "Camp & packing list",
+        "url": "https://www.tqcypaa.org/more-about-camp"
+      }
+    ],
+    "startsOn": "2027-08-13",
+    "endsOn": "2027-08-15",
+    "country": "United States"
+  },
+  {
+    "id": "pennscypaa",
+    "title": "PENNSCYPAA",
+    "name": "Pennsylvania State Conference of Young People in AA",
+    "location": "York, Pennsylvania",
+    "venue": "York, Pennsylvania. The host identifies The Yorktowne Hotel for lodging. The conference session venue remains unconfirmed.",
+    "links": [
+      {
+        "label": "York host & hotel",
+        "url": "https://www.yorkypaa.org/"
+      },
+      {
+        "label": "Register in York",
+        "url": "https://www.yorkypaa.org/#register"
+      },
+      {
+        "label": "State advisory",
+        "url": "https://www.pennscypaa.org/"
+      }
+    ],
+    "startsOn": "2027-08-27",
+    "endsOn": "2027-08-29",
+    "country": "United States",
+    "northeast": true
+  },
+  {
+    "id": "arkypaa",
+    "title": "ARKYPAA",
+    "name": "Arkansas Conference of Young People in AA",
+    "location": "Morrilton, Arkansas",
+    "venue": "Camp Mitchell on Petit Jean Mountain, 10 Camp Mitchell Road, Morrilton, AR 72110",
+    "links": [
+      {
+        "label": "Conference website",
+        "url": "https://www.arkypaa.org/"
+      },
+      {
+        "label": "Register for ARKYPAA XLIII",
+        "url": "https://www.arkypaa.org/event-info/arkypaa-xliii"
+      },
+      {
+        "label": "Camp information",
+        "url": "https://www.campmitchell.org/"
+      }
+    ],
+    "startsOn": "2027-10-07",
+    "endsOn": "2027-10-10",
+    "country": "United States"
+  },
+  {
+    "id": "tqcypaa4",
+    "title": "TQCYPAA · Q4",
+    "name": "Texas Quarterly Conference · Fourth quarter",
+    "location": "New Braunfels, Texas",
+    "venue": "Slumber Falls Camp, 3610 River Road, New Braunfels, TX 78132, is the site listed by TQCYPAA. Check the venue for this quarter with the host.",
+    "links": [
+      {
+        "label": "Conference & quarterly dates",
+        "url": "https://www.tqcypaa.org/"
+      },
+      {
+        "label": "Registration options",
+        "url": "https://www.tqcypaa.org/register"
+      },
+      {
+        "label": "Camp & packing list",
+        "url": "https://www.tqcypaa.org/more-about-camp"
+      }
+    ],
+    "startsOn": "2027-11-19",
+    "endsOn": "2027-11-21",
+    "country": "United States"
+  },
+  {
+    "id": "njypaa",
+    "title": "NJYPAA",
+    "name": "New Jersey Young People in AA State Convention",
+    "location": "New Jersey · City pending",
+    "venue": "New Jersey. The committee has yet to publish the convention city or venue.",
+    "links": [
+      {
+        "label": "Convention website",
+        "url": "https://www.njypaa.org/"
+      },
+      {
+        "label": "2028 registration",
+        "url": "https://www.njypaa.org/register"
+      }
+    ],
+    "startsOn": "2028-01-28",
+    "endsOn": "2028-01-30",
+    "country": "United States",
+    "northeast": true
+  }
+]

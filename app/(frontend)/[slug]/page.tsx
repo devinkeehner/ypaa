@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { getPayload } from "payload";
 
 import { PublicPage } from "@/components/site/PublicPage";
-import { defaultPageData } from "@/puck/default-data";
 import { pageDocumentToPuckData } from "@/puck/page-data";
 import type { PageDocument } from "@/puck/types";
+import Home from "../page";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -13,6 +13,7 @@ type PageProps = {
 
 export default async function SlugPage({ params }: PageProps) {
   const { slug } = await params;
+  if (slug === "home") return <Home />;
   let data = null;
 
   try {
@@ -33,6 +34,5 @@ export default async function SlugPage({ params }: PageProps) {
   }
 
   if (data) return <PublicPage data={data} />;
-  if (slug === "home") return <PublicPage data={defaultPageData} />;
   redirect("/");
 }
