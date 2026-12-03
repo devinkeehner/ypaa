@@ -27,7 +27,7 @@ test("published mobile maps include only matching floors and public room details
       floor: " Meeting  Level ",
       altText: "Ballroom floor plan.",
       description: "Registration is by the escalators.",
-      image: { url: "/api/media/file/ballroom.png", width: 900, height: 600, mimeType: "image/png", updatedAt: firstMapRevision, filesize: 789 },
+      image: { filename: "ballroom.png", url: "/api/media/file/ballroom.png", width: 900, height: 600, mimeType: "image/png", updatedAt: firstMapRevision, filesize: 789 },
     },
     {
       id: 2,
@@ -35,7 +35,7 @@ test("published mobile maps include only matching floors and public room details
       title: "Convention rooms",
       floor: "",
       altText: "",
-      image: { url: "https://assets.example.invalid/convention.png", width: -1, mimeType: "image/png" },
+      image: { filename: "convention.png", url: "https://assets.example.invalid/convention.png", width: -1, mimeType: "image/png" },
     },
     { id: 3, status: "draft", title: "Private map", floor: "Draft floor" },
   ];
@@ -57,7 +57,15 @@ test("published mobile maps include only matching floors and public room details
       assert.equal(options.populate.media.width, true);
       assert.equal(options.populate.media.height, true);
       assert.equal(options.populate.media.updatedAt, true);
-      return { docs: maps.filter((map) => map.status === options.where.status.equals) };
+      const docs = maps.filter((map) => map.status === options.where.status.equals).map((map) => ({
+        ...map,
+        image: map.image && {
+          ...map.image,
+          // Simulate Payload's upload URL generation when the populated filename is present.
+          url: options.populate.media.filename ? map.image.url : undefined,
+        },
+      }));
+      return { docs };
     }
     assert.equal(options.collection, "rooms");
     assert.equal(options.depth, 0);

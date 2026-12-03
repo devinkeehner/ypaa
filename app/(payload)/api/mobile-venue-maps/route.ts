@@ -47,7 +47,8 @@ export async function GET() {
       collection: "venue-maps",
       where: { status: { equals: "published" } },
       select: { title: true, floor: true, altText: true, description: true, image: true },
-      populate: { media: { url: true, width: true, height: true, mimeType: true, updatedAt: true } },
+      // Payload generates the public upload URL from the selected filename after reading the document.
+      populate: { media: { filename: true, url: true, width: true, height: true, mimeType: true, updatedAt: true } },
       sort: ["displayOrder", "id"],
       pagination: false,
       depth: 1,
