@@ -21,6 +21,8 @@ function load(path, dependencies = {}) {
 
 const apns = load("../lib/apns.ts", { "node:crypto": crypto, "node:http2": http2 });
 const retention = load("../lib/mobile-push-retention.ts", { "./apns": apns });
+const expo = load("../lib/expo-program-push.ts", { "./mobile-push-retention": retention });
+const mobileProgram = load("../lib/mobile-program.ts");
 const token = "1a".repeat(32);
 const legacyToken = "ExpoPushToken[synthetic-test-token]";
 const slug = "mobile-push-subscriptions";
@@ -45,12 +47,13 @@ test("the mobile endpoint probes without a database and lets opt-out through whe
   const route = load("../app/(payload)/api/mobile-push/route.ts", {
     "@payload-config": {}, payload: { getPayload }, "@/lib/apns": apns,
     "@/lib/mobile-push-retention": { ...retention, ensureMobilePushRetention: prepare },
+    "@/lib/expo-program-push": expo, "@/lib/mobile-program": mobileProgram,
   });
   const request = (method, body = { token }) => new Request("https://example.invalid/api/mobile-push", {
     method, body: JSON.stringify(body), headers: { "User-Agent": "synthetic", "X-Forwarded-For": "192.0.2.1" },
   });
   function assertReadiness(status, state) {
-    const probe = route.HEAD();
+    const probe = route.HEAD(new Request("https://example.invalid/api/mobile-push", { method: "HEAD" }));
     assert.equal(probe.status, status, state);
     assert.equal(probe.headers.get("cache-control"), "no-store");
     assert.equal(probe.body, null);
@@ -201,4 +204,121 @@ test("the broadcast route sends a signed APNs alert, expires it at the cutoff, a
   now.mock.mockImplementation(() => retention.MOBILE_PUSH_CUTOFF);
   assert.equal((await route.POST(request())).status, 410);
   assert.equal(sends.length, 4);
+});
+
+test("the program release switch gates both the feed and public collection access", async t => {
+  const findGlobal = t.mock.fn(async () => ({}));
+  const payload = { findGlobal };
+  const getPublishedProgramData = t.mock.fn(async () => ({
+    sessions: [{ id: "session", title: "Meeting", room: { name: "Test Room" }, status: "published", internalNotes: "hidden" }],
+  }));
+  const feed = load("../app/(payload)/api/program-data/route.ts", {
+    "@payload-config": {}, payload: { getPayload: async () => payload },
+    "@/lib/program-data": { getPublishedProgramData }, "@/lib/mobile-program": mobileProgram,
+    "@/lib/mobile-narration": { matchingNarrationURLs: async () => new Map(), sessionSpeech: () => "Meeting." },
+  });
+  const { ProgramSessions } = load("../collections/ProgramSessions.ts", {
+    "../lib/mobile-program": mobileProgram, "../lib/program-schedule": {},
+  });
+  const read = user => ProgramSessions.access.read({ req: { user, payload } });
+
+  const hidden = await feed.GET();
+  assert.equal(hidden.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await hidden.json(), { released: false, sessions: [], rooms: [], maps: [] });
+  assert.equal(getPublishedProgramData.mock.callCount(), 0);
+  assert.equal(await read(null), false);
+  assert.equal(await read({ id: "editor" }), true);
+
+  findGlobal.mock.mockImplementation(async () => ({ released: true }));
+  const live = await feed.GET();
+  assert.equal(live.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await live.json(), {
+    released: true, sessions: [{ id: "session", title: "Meeting", room: { name: "Test Room" }, status: "published" }],
+  });
+  assert.deepEqual(await read(null), { status: { equals: "published" } });
+
+  findGlobal.mock.mockImplementation(async () => { throw new Error("Database unavailable"); });
+  assert.equal((await feed.GET()).status, 503);
+});
+
+test("program alert opt-in retries safely, uses its own collection, and closes on release", async t => {
+  t.mock.method(Date, "now", () => retention.MOBILE_PUSH_CUTOFF - 1000);
+  const previous = process.env;
+  process.env = { ...previous, ...environment, MOBILE_PUSH_ENABLED: "1", EXPO_PUSH_ACCESS_TOKEN: "test-credential" };
+  t.after(() => { process.env = previous; });
+  const prepare = t.mock.fn(async () => { throw new Error("temporary error"); });
+  const create = t.mock.fn(async () => undefined);
+  const remove = t.mock.fn(async () => ({ errors: [] }));
+  let released = false;
+  const payload = { create, delete: remove, findGlobal: async () => ({ released }) };
+  const route = load("../app/(payload)/api/mobile-push/route.ts", {
+    "@payload-config": {}, payload: { getPayload: async () => payload }, "@/lib/apns": apns,
+    "@/lib/mobile-push-retention": { ...retention, ensureMobilePushRetention: prepare },
+    "@/lib/expo-program-push": expo, "@/lib/mobile-program": mobileProgram,
+  });
+  const endpoint = "https://example.invalid/api/mobile-push?topic=program-release&provider=expo";
+  const request = method => new Request(endpoint, { method, body: JSON.stringify({ token: legacyToken }) });
+  assert.equal(route.HEAD(new Request(endpoint, { method: "HEAD" })).status, 204);
+  assert.equal((await route.POST(request("POST"))).status, 503);
+  assert.equal(create.mock.callCount(), 0);
+  prepare.mock.mockImplementation(async () => undefined);
+  assert.equal((await route.POST(request("POST"))).status, 204);
+  assert.equal(create.mock.calls[0].arguments[0].collection, "program-release-subscriptions");
+  released = true;
+  assert.equal((await route.POST(request("POST"))).status, 409);
+  assert.equal(create.mock.callCount(), 1);
+  assert.equal((await route.DELETE(request("DELETE"))).status, 204);
+  assert.equal(remove.mock.calls[0].arguments[0].collection, "program-release-subscriptions");
+});
+
+test("only a released program can alert its opted-in devices, with a shared one-time broadcast claim", async t => {
+  t.mock.method(Date, "now", () => retention.MOBILE_PUSH_CUTOFF - 1000);
+  const previous = process.env;
+  process.env = { ...previous, ...environment, MOBILE_PUSH_ENABLED: "1", EXPO_PUSH_ACCESS_TOKEN: "test-credential" };
+  t.after(() => { process.env = previous; });
+  let released = false;
+  let claimed = false;
+  let canManage = false;
+  const sendApple = t.mock.fn(async () => ({ accepted: 1, rejected: 0, unconfirmed: 0, inactive: [] }));
+  const fetchExpo = t.mock.method(globalThis, "fetch", async () => Response.json({ data: [{ status: "ok" }] }));
+  const payload = {
+    auth: async () => ({ user: {} }),
+    findGlobal: async () => ({ released }),
+    find: async ({ collection }) => {
+      assert.equal(collection, "program-release-subscriptions");
+      return { docs: [{ id: "apple", token }, { id: "android", token: legacyToken }] };
+    },
+    create: async ({ data }) => {
+      assert.equal(data.announcementId, "program-release");
+      if (claimed) throw new Error("already claimed");
+      claimed = true;
+      return { id: "claim" };
+    },
+  };
+  const route = load("../app/(payload)/api/admin/program-release-alert/route.ts", {
+    "@payload-config": {}, payload: { getPayload: async () => payload },
+    "@/lib/crm-access": { canAccessArea: () => canManage },
+    "@/lib/apns": { ...apns, sendApnsBroadcast: sendApple },
+    "@/lib/expo-program-push": expo, "@/lib/mobile-program": mobileProgram,
+    "@/lib/mobile-push-retention": { ...retention, ensureMobilePushRetention: async () => undefined },
+  });
+  const request = () => new Request("https://example.invalid/api/admin/program-release-alert", {
+    method: "POST", headers: { origin: "https://example.invalid" },
+  });
+  assert.equal((await route.POST(request())).status, 403);
+  canManage = true;
+  assert.equal((await route.POST(request())).status, 409);
+  assert.equal(sendApple.mock.callCount(), 0);
+  assert.equal(fetchExpo.mock.callCount(), 0);
+
+  released = true;
+  const responses = await Promise.all([route.POST(request()), route.POST(request())]);
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
+  assert.deepEqual(await responses.find(response => response.ok).json(), { accepted: 2, rejected: 0, unconfirmed: 0 });
+  assert.equal(sendApple.mock.callCount(), 1);
+  assert.equal(sendApple.mock.calls[0].arguments[2].programRelease, true);
+  assert.equal(fetchExpo.mock.callCount(), 1);
+  const [url, options] = fetchExpo.mock.calls[0].arguments;
+  assert.equal(url, "https://exp.host/--/api/v2/push/send");
+  assert.deepEqual(JSON.parse(options.body)[0].data, { kind: "program-release" });
 });

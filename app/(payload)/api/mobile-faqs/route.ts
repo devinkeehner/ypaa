@@ -1,6 +1,7 @@
 import config from "@payload-config";
 import { REST_DELETE, REST_PATCH, REST_POST } from "@payloadcms/next/routes";
 import { getPayload } from "payload";
+import { faqSpeech, matchingNarrationURLs } from "@/lib/mobile-narration";
 
 const headers = { "Access-Control-Allow-Origin": "*" };
 
@@ -26,7 +27,11 @@ export async function GET() {
       depth: 0,
       overrideAccess: true,
     });
-    const faqs = docs.map(({ id, question, answer, replaces }) => ({ id, question, answer, replaces }));
+    const audioUrls = await matchingNarrationURLs(payload, "faq", docs.map(faq => ({
+      id: faq.id,
+      text: faqSpeech(faq),
+    })));
+    const faqs = docs.map(({ id, question, answer, replaces }) => ({ id, question, answer, replaces, audioUrl: audioUrls.get(id) }));
     return Response.json({ faqs }, { headers: { ...headers, "Cache-Control": "public, max-age=30, s-maxage=60" } });
   } catch {
     return Response.json(

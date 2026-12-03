@@ -1,3 +1,4 @@
+import { MobileProgram } from "./globals/MobileProgram";
 import { mongooseAdapter } from "@payloadcms/db-mongodb";
 import { mcpPlugin, type MCPPluginConfig } from "@payloadcms/plugin-mcp";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
@@ -29,7 +30,7 @@ import { ScholarshipContributions } from "./collections/ScholarshipContributions
 import { Rooms } from "./collections/Rooms";
 import { MobileFAQs } from "./collections/MobileFAQs";
 import { MobileAnnouncements } from "./collections/MobileAnnouncements";
-import { MobilePushBroadcasts, MobilePushSubscriptions } from "./collections/MobilePushSubscriptions";
+import { MobilePushBroadcasts, MobilePushSubscriptions, ProgramReleaseSubscriptions } from "./collections/MobilePushSubscriptions";
 import { ProgramSessions } from "./collections/ProgramSessions";
 import { VenueMaps } from "./collections/VenueMaps";
 import { NotificationRecipients } from "./collections/NotificationRecipients";
@@ -138,8 +139,8 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Media, Pages, Posts, WordlePuzzles, Merchandise, MerchandiseOrders, Contacts, CheckoutOrders, ScholarshipContributions, RegistrationEntitlements, Tenants, AccessCodes, CashCodeRecipients, CashTransactions, Attendees, RegistrationSources, BreakfastTickets, RegistrationCorrections, Rooms, ProgramSessions, VenueMaps, NotificationRecipients, EmailTests, RegistrationHelpRequests, HotelRequests, RegistrationImports, HistoricalReceipts, MobilePushSubscriptions, MobilePushBroadcasts, MobileAnnouncements, MobileFAQs].map(withViewerAccess),
-  globals: [Header, Footer].map(withViewerGlobalAccess),
+  collections: [Users, Media, Pages, Posts, WordlePuzzles, Merchandise, MerchandiseOrders, Contacts, CheckoutOrders, ScholarshipContributions, RegistrationEntitlements, Tenants, AccessCodes, CashCodeRecipients, CashTransactions, Attendees, RegistrationSources, BreakfastTickets, RegistrationCorrections, Rooms, ProgramSessions, VenueMaps, NotificationRecipients, EmailTests, RegistrationHelpRequests, HotelRequests, RegistrationImports, HistoricalReceipts, MobilePushSubscriptions, MobilePushBroadcasts, ProgramReleaseSubscriptions, MobileAnnouncements, MobileFAQs].map(withViewerAccess),
+  globals: [...[Header, Footer].map(withViewerGlobalAccess), MobileProgram],
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || "",
   }),

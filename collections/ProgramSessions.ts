@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, FieldAccess } from "payload";
 
+import { isMobileProgramReleased } from "../lib/mobile-program";
 import { guardProgramWrite, guardProgramDelete } from "../lib/program-schedule";
 
 const authenticated: Access = ({ req }) => Boolean(req.user);
@@ -17,7 +18,10 @@ export const ProgramSessions: CollectionConfig = {
   slug: "program-sessions",
   labels: { singular: "Program session", plural: "Program sessions" },
   access: {
-    read: ({ req }) => (req.user ? true : { status: { equals: "published" } }),
+    read: async ({ req }) => {
+      if (req.user) return true;
+      return await isMobileProgramReleased(req.payload) ? { status: { equals: "published" } } : false;
+    },
     create: authenticated,
     update: authenticated,
     delete: authenticated,
@@ -85,6 +89,11 @@ export const ProgramSessions: CollectionConfig = {
     { name: "featured", type: "checkbox", defaultValue: false },
     { name: "status", type: "select", required: true, defaultValue: "published", index: true, options: ["draft", "published", "cancelled"] },
     { name: "internalNotes", type: "textarea", access: { read: fieldAuthenticated, create: fieldAuthenticated, update: fieldAuthenticated }, admin: { description: "Committee-only notes; never displayed publicly." } },
+    {
+      name: "narration",
+      type: "ui",
+      admin: { components: { Field: "@/components/admin/GenerateMobileNarration#GenerateMobileNarration" } },
+    },
   ],
   hooks: {
     beforeChange: [guardProgramWrite],

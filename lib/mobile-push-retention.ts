@@ -15,15 +15,21 @@ export function mobilePushAvailability() {
   return configuration ? { status: 204, configuration } as const : { status: 503 } as const;
 }
 
-const retentionSetup = new WeakMap<object, Promise<void>>();
+type SubscriptionCollection = "mobile-push-subscriptions" | "program-release-subscriptions";
+const retentionSetup = new WeakMap<object, Map<SubscriptionCollection, Promise<void>>>();
 
-export async function ensureMobilePushRetention(payload: Payload) {
+export async function ensureMobilePushRetention(payload: Payload, collection: SubscriptionCollection = "mobile-push-subscriptions") {
   const db = payload.db.connection.db;
   if (!db) throw new Error("mobile_push_database_unavailable");
 
-  let setup = retentionSetup.get(db);
+  let setups = retentionSetup.get(db);
+  if (!setups) {
+    setups = new Map();
+    retentionSetup.set(db, setups);
+  }
+  let setup = setups.get(collection);
   if (!setup) {
-    const name = payload.db.collections["mobile-push-subscriptions"].collection.name;
+    const name = payload.db.collections[collection].collection.name;
     const subscriptions = db.collection(name);
     const expiresAt = new Date(MOBILE_PUSH_CUTOFF);
     setup = (async () => {
@@ -31,12 +37,12 @@ export async function ensureMobilePushRetention(payload: Payload) {
       // Older subscriptions lack a BSON date. Backfill without reading tokens.
       await subscriptions.updateMany({ expiresAt: { $ne: expiresAt } }, { $set: { expiresAt } });
     })();
-    retentionSetup.set(db, setup);
+    setups.set(collection, setup);
   }
   try {
     await setup;
   } catch (error) {
-    if (retentionSetup.get(db) === setup) retentionSetup.delete(db);
+    if (setups.get(collection) === setup) setups.delete(collection);
     throw error;
   }
 }

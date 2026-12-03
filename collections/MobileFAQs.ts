@@ -39,5 +39,10 @@ export const MobileFAQs: CollectionConfig = {
       admin: { description: "Lower numbers appear first among added questions. Replacements keep the built-in question’s position." },
     },
     { name: "published", type: "checkbox", defaultValue: false, index: true },
+    {
+      name: "narration",
+      type: "ui",
+      admin: { components: { Field: "@/components/admin/GenerateMobileNarration#GenerateMobileNarration" } },
+    },
   ],
 };

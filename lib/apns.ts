@@ -128,7 +128,8 @@ function sendAlert(session: ClientHttp2Session, token: string, bundleId: string,
 }
 
 export async function sendApnsBroadcast(configuration: ApnsConfiguration, recipients: ApnsRecipient[],
-  { announcementId, cutoff, deadline }: { announcementId: string; cutoff: number; deadline: number }) {
+  options: ({ announcementId: string } | { programRelease: true }) & { cutoff: number; deadline: number }) {
+  const { cutoff, deadline } = options;
   const result = { accepted: 0, rejected: 0, unconfirmed: 0, authorizationFailed: false, inactive: [] as ApnsRecipient[] };
   if (!recipients.length) return result;
 
@@ -136,10 +137,13 @@ export async function sendApnsBroadcast(configuration: ApnsConfiguration, recipi
   const expiration = Math.floor(Math.min(start + 3600000, cutoff) / 1000);
   // Each broadcast opens a new connection and uses one freshly signed token for all its streams.
   const authorization = `bearer ${providerToken(configuration)}`;
-  const payload = JSON.stringify({
+  const payload = JSON.stringify("programRelease" in options ? {
+    aps: { alert: { title: "The program is live", body: "Open the app to explore the convention schedule." } },
+    body: { kind: "program-release" },
+  } : {
     aps: { alert: { title: "Convention update", body: "Open the app for details." } },
     // expo-notifications exposes this dictionary as the iOS notification's data.
-    body: { kind: "conference-update", announcementId },
+    body: { kind: "conference-update", announcementId: options.announcementId },
   });
 
   const session = connect(configuration.origin, { minVersion: "TLSv1.2" });

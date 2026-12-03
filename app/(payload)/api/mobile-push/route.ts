@@ -1,5 +1,7 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { expoProgramPushAvailability, normalizeExpoToken } from "@/lib/expo-program-push";
+import { isMobileProgramReleased } from "@/lib/mobile-program";
 import { normalizeApnsToken } from "@/lib/apns";
 import { ensureMobilePushRetention, MOBILE_PUSH_EXPIRES_AT, mobilePushAvailability } from "@/lib/mobile-push-retention";
 
@@ -36,16 +38,26 @@ function registrationUnavailable(status: 410 | 503) {
   return Response.json({ error }, { status });
 }
 
+function isProgramRelease(url: URL) {
+  return url.searchParams.get("topic") === "program-release";
+}
+
+function programAlreadyReleased() {
+  return Response.json({ error: "The program is already live. Refresh the Program tab to see it." }, { status: 409 });
+}
+
 async function subscription(request: Request, subscribe: boolean) {
+  const programRelease = isProgramRelease(new URL(request.url));
+  const collection = programRelease ? "program-release-subscriptions" : "mobile-push-subscriptions";
+  const input = await readToken(request);
+  const expoToken = normalizeExpoToken(input);
+  const token = normalizeApnsToken(input) ?? ((programRelease || !subscribe) ? expoToken : null);
+  const availability = programRelease && expoToken ? expoProgramPushAvailability : mobilePushAvailability;
   if (subscribe) {
-    const { status } = mobilePushAvailability();
+    const { status } = availability();
     if (status !== 204) return registrationUnavailable(status);
   }
 
-  const input = await readToken(request);
-  const token = normalizeApnsToken(input) ?? (
-    !subscribe && typeof input === "string" && /^(Expo|Exponent)PushToken\[[A-Za-z0-9_-]{10,160}\]$/.test(input) ? input : null
-  );
   if (!token) {
     return Response.json({ error: "A valid installation push token is required." }, { status: 400 });
   }
@@ -54,26 +66,28 @@ async function subscription(request: Request, subscribe: boolean) {
     const payload = await getPayload({ config });
     const where = { token: { equals: token } };
     if (!subscribe) {
-      const { errors } = await payload.delete({ collection: "mobile-push-subscriptions", where, overrideAccess: true });
+      const { errors } = await payload.delete({ collection, where, overrideAccess: true });
       if (errors.length) throw new Error("mobile_push_delete_failed");
     } else {
-      await ensureMobilePushRetention(payload);
-      const { status } = mobilePushAvailability();
+      if (programRelease && await isMobileProgramReleased(payload)) return programAlreadyReleased();
+      await ensureMobilePushRetention(payload, collection);
+      const { status } = availability();
       if (status !== 204) return registrationUnavailable(status);
       try {
         await payload.create({
-          collection: "mobile-push-subscriptions",
+          collection,
           data: { token, expiresAt: MOBILE_PUSH_EXPIRES_AT },
           overrideAccess: true,
         });
       } catch (error) {
         // Refresh the registration timestamp so an older APNs invalidation cannot delete a restored subscription.
         const { docs, errors } = await payload.update({
-          collection: "mobile-push-subscriptions", where,
+          collection, where,
           data: { expiresAt: MOBILE_PUSH_EXPIRES_AT }, overrideAccess: true,
         });
         if (!docs.length || errors.length) throw error;
       }
+      if (programRelease && await isMobileProgramReleased(payload)) return programAlreadyReleased();
     }
     return new Response(null, { status: 204 });
   } catch {
@@ -81,9 +95,11 @@ async function subscription(request: Request, subscribe: boolean) {
   }
 }
 
-export function HEAD() {
+export function HEAD(request: Request) {
+  const url = new URL(request.url);
+  const expo = isProgramRelease(url) && url.searchParams.get("provider") === "expo";
   return new Response(null, {
-    status: mobilePushAvailability().status,
+    status: (expo ? expoProgramPushAvailability() : mobilePushAvailability()).status,
     headers: { "Cache-Control": "no-store" },
   });
 }

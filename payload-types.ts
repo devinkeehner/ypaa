@@ -98,6 +98,7 @@ export interface Config {
     'historical-receipts': HistoricalReceipt;
     'mobile-push-subscriptions': MobilePushSubscription;
     'mobile-push-broadcasts': MobilePushBroadcast;
+    'program-release-subscriptions': ProgramReleaseSubscription;
     'mobile-announcements': MobileAnnouncement;
     'mobile-faqs': MobileFaq;
     'payload-mcp-api-keys': PayloadMcpApiKey;
@@ -144,6 +145,7 @@ export interface Config {
     'historical-receipts': HistoricalReceiptsSelect<false> | HistoricalReceiptsSelect<true>;
     'mobile-push-subscriptions': MobilePushSubscriptionsSelect<false> | MobilePushSubscriptionsSelect<true>;
     'mobile-push-broadcasts': MobilePushBroadcastsSelect<false> | MobilePushBroadcastsSelect<true>;
+    'program-release-subscriptions': ProgramReleaseSubscriptionsSelect<false> | ProgramReleaseSubscriptionsSelect<true>;
     'mobile-announcements': MobileAnnouncementsSelect<false> | MobileAnnouncementsSelect<true>;
     'mobile-faqs': MobileFaqsSelect<false> | MobileFaqsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
@@ -159,10 +161,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'mobile-program': MobileProgram;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'mobile-program': MobileProgramSelect<false> | MobileProgramSelect<true>;
   };
   locale: null;
   widgets: {
@@ -41483,6 +41487,17 @@ export interface MobilePushBroadcast {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "program-release-subscriptions".
+ */
+export interface ProgramReleaseSubscription {
+  id: string;
+  token: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Published announcements appear in the convention app. Push alerts are sent separately.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -41784,6 +41799,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'mobile-push-broadcasts';
         value: string | MobilePushBroadcast;
+      } | null)
+    | ({
+        relationTo: 'program-release-subscriptions';
+        value: string | ProgramReleaseSubscription;
       } | null)
     | ({
         relationTo: 'mobile-announcements';
@@ -63960,6 +63979,16 @@ export interface MobilePushBroadcastsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "program-release-subscriptions_select".
+ */
+export interface ProgramReleaseSubscriptionsSelect<T extends boolean = true> {
+  token?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mobile-announcements_select".
  */
 export interface MobileAnnouncementsSelect<T extends boolean = true> {
@@ -64147,6 +64176,19 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mobile-program".
+ */
+export interface MobileProgram {
+  id: string;
+  /**
+   * Leave unchecked to show Coming soon in the app. Only published sessions are visible after release.
+   */
+  released?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -64193,6 +64235,16 @@ export interface FooterSelect<T extends boolean = true> {
         id?: T;
       };
   legal?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mobile-program_select".
+ */
+export interface MobileProgramSelect<T extends boolean = true> {
+  released?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
